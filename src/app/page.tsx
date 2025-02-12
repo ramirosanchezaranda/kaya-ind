@@ -1,101 +1,87 @@
-import Image from "next/image";
+import Image from 'next/image';
+import Link from 'next/link';
+import Footer from '../components/footer/Footer';
+import ProductCard from '../components/product/ProductCard';
+import { products } from '../data/products';
 
-export default function Home() {
+export default function HomePage() {
+  const featuredProducts = products;
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <main>
+      <section className="y2k-hero relative">
+        <video 
+          className="video-background absolute inset-0 w-full h-full object-cover"
+          autoPlay 
+          loop 
+          muted 
+          playsInline
+        >
+          <source src="/kaya-ind-bckg2.webm" type="video/webm" />
+        </video>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+        <div className="hero-image-container relative z-10 glass-section">
+          <Image 
+            src="/products/hero-Photoroom.png" 
+            alt="Imagen de fondo"
+            layout="fill"
+            objectFit="contain"
+            className="hero-main-image"
+          />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+
+        <div className="hero-content relative z-10 text-white text-center">
+          <h1 className="hero-title text-5xl font-bold mb-4">Kaya Indumentaria</h1>
+          <p className="hero-subtitle text-2xl mb-8">Vanguardia en estilo</p>
+          <div className="hero-buttons">
+            <Link 
+              href="/contacto" 
+              className="hero-button brutalist-border px-8 py-4 text-xl inline-block mt-8 mr-4"
+            >
+              Contacto
+            </Link>
+            <Link 
+              href="/galeria" 
+              className="hero-button brutalist-border px-8 py-4 text-xl inline-block mt-8"
+            >
+              Galería
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Sección de productos destacados */}
+      <section className="featured-products relative z-10">
+        <div className="section-spacing">
+          <div className="glass-section">
+            <h2 className="text-4xl font-bold mb-12 brutalist-border inline-block px-4 py-2">
+              DESTACADOS
+            </h2>
+            <div className="product-grid grid grid-cols-1 md:grid-cols-3 gap-4">
+              {featuredProducts.map((product, index) => (
+                <div 
+                  key={product.id} 
+                  className="product-card-wrapper"
+                >
+                  <ProductCard {...product} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sección con enlace a la galería */}
+      <div className="container mx-auto px-4 text-center pb-20 relative z-10">
+        <Link 
+          href="/galeria" 
+          className="brutalist-border px-8 py-4 text-xl inline-block"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+          EXPLORAR COLECCIÓN
+        </Link>
+      </div>
+
+      <Footer />
+    </main>
   );
 }
