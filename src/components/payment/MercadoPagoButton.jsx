@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 
-const MercadoPagoButton = ({ title, price, quantity = 1 }) => {
+const MercadoPagoButton = ({ 
+  total, 
+  items, 
+  onPaymentSuccess, 
+  title = 'Compra en Kaya Indumentaria', 
+  price = 0, 
+  quantity = 1 
+}) => {
   const [loading, setLoading] = useState(false);
 
   const handlePayment = async () => {
@@ -8,7 +15,8 @@ const MercadoPagoButton = ({ title, price, quantity = 1 }) => {
       setLoading(true);
       
       // Validación de precio
-      if (isNaN(price) || price <= 0) {
+      const paymentTotal = total !== undefined ? total : (price * quantity);
+      if (isNaN(paymentTotal) || paymentTotal <= 0) {
         throw new Error("El precio debe ser un número válido");
       }
 
@@ -18,8 +26,9 @@ const MercadoPagoButton = ({ title, price, quantity = 1 }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: title.substring(0, 255),
-          price: Number(price),
-          quantity: Number(quantity)
+          price: Number(paymentTotal),
+          quantity: Number(quantity),
+          items: items || []
         })
       });
 
@@ -29,28 +38,31 @@ const MercadoPagoButton = ({ title, price, quantity = 1 }) => {
         throw new Error(errorData.error || "Error en el servidor");
       }
 
-      // Redirección
-      const { init_point } = await response.json();
-      console.log("Redirigiendo a:", init_point);
-      window.location.href = init_point;
+      const data = await response.json();
+      
+      // Redirigir al enlace de pago de Mercado Pago
+      if (data.init_point) {
+        window.location.href = data.init_point;
+      }
 
+      // Llamar a la función de éxito de pago si está definida
+      if (onPaymentSuccess) {
+        onPaymentSuccess();
+      }
     } catch (error) {
-      console.error("Error en pago:", error);
-      alert(error.message);
-    } finally {
+      console.error('Error en el pago:', error);
       setLoading(false);
+      // Aquí podrías manejar el error, mostrar un mensaje al usuario, etc.
     }
   };
 
   return (
     <button 
-      onClick={handlePayment}
+      onClick={handlePayment} 
       disabled={loading}
-      className={`w-full brutalist-border p-4 flex items-center space-x-4 hover:text-kaya-accent
-        ${loading ? 'opacity-50 cursor-wait' : ''}`}
+      className={`w-full p-2 bg-kaya-primary text-white rounded ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
-      <span className="text-2xl">📲</span>
-      <span className='font-mono'>{loading ? 'Procesando...' : 'Pagar con Mercado Pago'}</span>
+      {loading ? 'Procesando...' : 'Pagar con Mercado Pago'}
     </button>
   );
 };

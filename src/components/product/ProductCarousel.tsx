@@ -1,6 +1,4 @@
----
-// No necesitamos props por ahora ya que usaremos productos fijos
----
+import { useEffect } from 'react';
 
 <div class="w-full py-12 bg-kaya-dark/5">
   <div class="container mx-auto px-4">
