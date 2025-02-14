@@ -58,12 +58,16 @@ export default function HomePage() {
             <h1 className="hero-title text-5xl font-bold mb-4">Kaya Indumentaria</h1>
             <p className="hero-subtitle text-2xl mb-8">Vanguardia en estilo</p>
             <div className="hero-buttons">
-              <Link 
-                href="/contacto" 
+              <button 
+                onClick={() => {
+                  document.querySelector('footer')?.scrollIntoView({ 
+                    behavior: 'smooth' 
+                  });
+                }}
                 className="hero-button brutalist-border px-8 py-4 text-xl inline-block mt-8 mr-4"
               >
                 Contacto
-              </Link>
+              </button>
               <Link 
                 href="/galeria" 
                 className="hero-button brutalist-border px-8 py-4 text-xl inline-block mt-8"

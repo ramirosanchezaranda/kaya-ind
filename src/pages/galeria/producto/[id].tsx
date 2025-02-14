@@ -65,11 +65,11 @@ interface ProductPageProps {
     image: string;
     price: number;
     description: string;
-    sizes: string[];
+    sizes: readonly string[];
   };
 }
 
-const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
+const ProductPage = ({ product }: ProductPageProps) => {
   const router = useRouter();
 
   if (router.isFallback) {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 
 interface ProductDetailProps {
@@ -31,9 +31,41 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   description, 
   sizes 
 }) => {
+  // Normalize image path
+  const normalizedImagePath = image.startsWith('/products/') 
+    ? image.replace('/products/', '') 
+    : image.startsWith('/') 
+      ? image.replace(/^\//, '') 
+      : image;
+
+  console.log('Product Details:', { id, name, price, image, description, sizes });
+  console.log('Normalized Image Path:', normalizedImagePath);
+
   const [zoomedImage, setZoomedImage] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [shippingResult, setShippingResult] = useState<{ cost: number; time: string } | null>(null);
+  const [zoomScale, setZoomScale] = useState(1);
+  const [translateX, setTranslateX] = useState(0);
+  const [translateY, setTranslateY] = useState(0);
+  const [startX, setStartX] = useState(0);
+  const [startY, setStartY] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 });
+  const imageRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageRef.current || !isZoomed) return;
+
+    const rect = imageRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    setZoomPosition({ x, y });
+  }, [isZoomed]);
+
+  const toggleZoom = useCallback(() => {
+    setIsZoomed(prev => !prev);
+  }, []);
 
   useEffect(() => {
     const handleZoomKeyClose = (e: KeyboardEvent) => {
@@ -113,7 +145,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
     localStorage.setItem('cart', JSON.stringify(cart));
 
-    window.location.href = '/checkout';
+    // Navigate to payment method page
+    window.location.href = '/carrito/checkout';
   };
 
   return (
@@ -122,46 +155,137 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         <div className="brutalist-border p-4">
           <div className="product-gallery">
             <div 
+              ref={imageRef}
               className="image-container relative overflow-hidden cursor-zoom-in"
-              onClick={() => setZoomedImage(true)}
+              onMouseEnter={() => setIsZoomed(true)}
+              onMouseLeave={() => setIsZoomed(false)}
+              onMouseMove={handleMouseMove}
+              onClick={toggleZoom}
             >
-              <Image
-                src={image} 
-                alt={name}
-                layout="responsive"
-                width={500}
-                height={500}
-                objectFit="cover"
-                className="transition-transform duration-300"
-              />
-              
-              <div className="zoom-indicator absolute bottom-4 right-4 brutalist-border bg-white/90 px-3 py-1 text-sm">
-                Click para ampliar
+              <div 
+                className="relative w-full h-96 md:h-[500px] lg:h-[600px]"
+                style={{
+                  transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                  transform: isZoomed ? 'scale(2)' : 'scale(1)',
+                }}
+              >
+                <Image 
+                  src={`/products/${normalizedImagePath}`} 
+                  alt={name} 
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover"
+                  onError={(e) => {
+                    console.error('Image Load Error:', {
+                      src: (e.target as HTMLImageElement).src,
+                      alt: (e.target as HTMLImageElement).alt,
+                      originalImage: image,
+                      normalizedPath: normalizedImagePath
+                    });
+                    // Fallback image
+                    (e.target as HTMLImageElement).src = '/images/placeholder.png';
+                  }}
+                />
               </div>
+              
+              {isZoomed && (
+                <div className="absolute bottom-4 right-4 bg-black/50 text-white px-2 py-1 rounded text-xs">
+                  Zoom activado
+                </div>
+              )}
             </div>
 
             {zoomedImage && (
-              <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
-                <div className="relative w-full h-full">
-                  <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-                    <Image 
-                      src={image}
-                      alt={name}
-                      layout="responsive"
-                      width={500}
-                      height={500}
-                      objectFit="cover"
-                      className="max-w-none cursor-move transition-transform duration-200"
-                    />
+              <div 
+                className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center"
+                onClick={(e) => {
+                  // Close zoom if clicking outside the image
+                  if (e.target === e.currentTarget) {
+                    setZoomedImage(false);
+                  }
+                }}
+              >
+                <div className="relative w-full h-full max-w-[90%] max-h-[90%] flex items-center justify-center">
+                  <div 
+                    className="relative overflow-hidden"
+                    style={{ 
+                      width: '100%', 
+                      height: '100%', 
+                      maxWidth: '1000px', 
+                      maxHeight: '1000px' 
+                    }}
+                  >
+                    <div 
+                      className="absolute inset-0 flex items-center justify-center"
+                      style={{
+                        transform: `scale(${zoomScale}) translate(${translateX}px, ${translateY}px)`,
+                        transition: 'transform 0.2s ease',
+                        cursor: 'move'
+                      }}
+                      onWheel={(e) => {
+                        // Pinch-to-zoom with mouse wheel
+                        e.preventDefault();
+                        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                        setZoomScale(prevScale => Math.max(1, Math.min(prevScale + delta, 3)));
+                      }}
+                      onMouseMove={(e) => {
+                        // Drag-to-move when zoomed
+                        if (zoomScale > 1) {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = e.clientX - rect.left;
+                          const y = e.clientY - rect.top;
+                          setTranslateX(prevX => prevX + (x - startX));
+                          setTranslateY(prevY => prevY + (y - startY));
+                          setStartX(x);
+                          setStartY(y);
+                        }
+                      }}
+                      onMouseDown={(e) => {
+                        // Start drag tracking
+                        if (zoomScale > 1) {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = e.clientX - rect.left;
+                          const y = e.clientY - rect.top;
+                          setStartX(x);
+                          setStartY(y);
+                        }
+                      }}
+                    >
+                      <Image 
+                        src={`/products/${normalizedImagePath}`}
+                        alt={name}
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-contain"
+                        onError={(e) => {
+                          console.error('Zoomed Image Load Error:', {
+                            src: (e.target as HTMLImageElement).src,
+                            alt: (e.target as HTMLImageElement).alt,
+                            originalImage: image,
+                            normalizedPath: normalizedImagePath
+                          });
+                          // Fallback image
+                          (e.target as HTMLImageElement).src = '/images/placeholder.png';
+                        }}
+                      />
+                    </div>
                   </div>
                   
                   <button 
                     onClick={() => setZoomedImage(false)}
-                    className="absolute top-4 right-4 brutalist-border bg-white/10 p-2 hover:bg-white/20"
+                    className="absolute top-4 right-4 brutalist-border bg-white/10 p-2 hover:bg-white/20 z-50"
                     aria-label="Cerrar"
                   >
                     Cerrar
                   </button>
+                  
+                  {zoomScale > 1 && (
+                    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/90 brutalist-border px-4 py-2 text-sm">
+                      Usa la rueda del ratón para hacer zoom
+                    </div>
+                  )}
                 </div>
               </div>
             )}

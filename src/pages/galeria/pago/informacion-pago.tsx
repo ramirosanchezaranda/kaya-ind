@@ -1,101 +1,92 @@
 import React, { useEffect } from 'react';
 import Head from 'next/head';
+import NavBar from '@/components/navbar/NavBar';
 import Link from 'next/link';
 import AOS from 'aos';
 import 'aos/dist/aos.css'; // Import AOS styles
 
-export default function PaymentInformation() {
+export default function InformacionPago() {
   useEffect(() => {
-    // Initialize AOS (Animate on Scroll)
-    if (typeof window !== 'undefined') {
-      AOS.init();
-    }
+    AOS.init({
+      duration: 1000,
+    });
   }, []);
 
   return (
     <>
+      <NavBar />
       <Head>
         <title>Información de Pago - Kaya Indumentaria</title>
       </Head>
-      <div className="pt-24 pb-12">
+      <main className="pt-24 pb-12">
         <div className="container mx-auto px-4 max-w-md mx-auto p-6 brutalist-border bg-kaya-dark/50 aos-init aos-animate">
           <h1 className="text-4xl font-bold mb-8" data-aos="fade-right">INFORMACIÓN DE PAGO</h1>
-          <div className="bg-white p-6 rounded-lg">
-            <h2 className="text-2xl font-bold mb-6">Información de Pago por Transferencia</h2>
+          <div className="bg-kaya-dark/50 aos-init aos-animate">
+            <h2 className="text-2xl font-bold mb-6 p-4 bg-kaya-dark/50 aos-init aos-animate">Información de Pago por Transferencia</h2>
             <br />
             
             <div className="space-y-6">
-              <div className="bg-gray-50 p-4 rounded-lg">
+              <div className=" brutalist-border bg-kaya-dark/50 aos-init aos-animate p-4">
                 <h3 className="text-lg font-semibold mb-2">Datos Bancarios</h3>
                 <br />
                 <div className="space-y-2">
-                  <p><span className="font-semibold">Banco:</span> Banco de la Nación Argentina</p>
-                  <p><span className="font-semibold">Tipo de Cuenta:</span> Caja de Ahorro</p>
-                  <p><span className="font-semibold">Titular:</span> [Nombre del Titular]</p>
-                  <p><span className="font-semibold">CUIL/CUIT:</span> XX-XXXXXXXX-X</p>
-                  <p><span className="font-semibold">CBU:</span> XXXXXXXXXXXXXXXXXXXXXXX</p>
-                  <p><span className="font-semibold">Alias:</span> KAYA.INDUMENTARIA</p>
-                  <br />
+                  <p><strong>Banco:</strong> Banco Ejemplo</p>
+                  <p><strong>Tipo de Cuenta:</strong> Cuenta Corriente</p>
+                  <p><strong>Número de Cuenta:</strong> 1234567890</p>
+                  <p><strong>CBU:</strong> 0123456789012345678901</p>
+                  <p><strong>CUIT:</strong> 30-12345678-9</p>
                 </div>
               </div>
 
-              <div className="bg-yellow-50 p-4 rounded-lg">
+              <div className="brutalist-border bg-kaya-dark/50 aos-init aos-animate p-4">
                 <h3 className="text-lg font-semibold mb-2">Instrucciones</h3>
                 <ol className="list-decimal list-inside space-y-2">
                   <li>Realiza la transferencia por el monto total de tu compra</li>
-                  <li>Envía el comprobante de pago a nuestro WhatsApp o correo electrónico</li>
-                  <li>Incluye en el mensaje:
-                    <ul className="list-disc list-inside ml-4 mt-1">
-                      <li>Número de orden</li>
-                      <li>Nombre completo</li>
-                      <li>Dirección de envío</li>
-                    </ul>
-                  </li>
-                  <br />
-                  <li>Una vez verificado el pago, procesaremos tu pedido</li>
-                  <br />
+                  <li>Guarda el comprobante de transferencia</li>
+                  <li>Envía el comprobante por WhatsApp o correo electrónico</li>
+                  <li>Incluye tu nombre completo y número de pedido</li>
+                  <li>Espera la confirmación de nuestro equipo</li>
                 </ol>
               </div>
 
-              <div className="bg-green-50 p-4 rounded-lg">
+              <div className="brutalist-border bg-kaya-dark/50 aos-init aos-animate p-4">
                 <h3 className="text-lg font-semibold mb-2">Contacto</h3>
                 <div className="space-y-2"> 
                   <p>
+                    <strong>WhatsApp:</strong>{' '}
                     <Link 
-                      href="https://api.whatsapp.com/send/?phone=5491138229376&text&type=phone_number&app_absent=0"
-                      className="hover:underline"
+                      href="https://wa.me/+541234567890" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-kaya-accent hover:underline"
                     >
-                      Kaya Indumentaria WhatsApp 📱
+                      +54 123 456-7890
                     </Link>
                   </p>
-                  <br />  
                   <p>
+                    <strong>Email:</strong>{' '}
                     <Link 
-                      href="mailto:contacto@kaya.com.ar" 
-                      className="font-semibold hover:underline"
+                      href="mailto:pagos@kayaindumentaria.com" 
+                      className="text-kaya-accent hover:underline"
                     >
-                      contacto@kaya.com.ar
+                      pagos@kayaindumentaria.com
                     </Link>
                   </p>
-                  <br />
-                  <p className="text-sm text-gray-600 mt-2">Horario de atención: Lunes a Viernes de 9:00 a 18:00 hs</p>
-                  <br />
                 </div>
               </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="brutalist-border bg-kaya-dark/50 aos-init aos-animate p-4">
                 <h3 className="text-lg font-semibold mb-2">Importante</h3>
                 <ul className="list-disc list-inside space-y-2 text-sm">
                   <li>El envío se realizará una vez confirmado el pago</li>
-                  <li>Conserva el comprobante de transferencia hasta recibir tu pedido</li>
-                  <li>Los precios pueden variar sin previo aviso</li>
-                  <li>Para cualquier consulta, no dudes en contactarnos</li>
+                  <li>Los datos bancarios son exclusivos para transferencias</li>
+                  <li>Verifica los datos antes de realizar la transferencia</li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }
