@@ -11,7 +11,7 @@ const ThreeBackground: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) return () => {};
 
     // Create the scene, camera, and renderer
     const scene = new THREE.Scene();
@@ -91,12 +91,10 @@ const ThreeBackground: React.FC = () => {
     };
   }, []);
 
-  return (
-    <div 
-      ref={containerRef} 
-      className="absolute inset-0 overflow-hidden pointer-events-none -z-10"
-    />
-  );
+  return React.createElement('div', {
+    ref: containerRef,
+    className: 'absolute inset-0 overflow-hidden pointer-events-none -z-10'
+  });
 };
 
 export default ThreeBackground;

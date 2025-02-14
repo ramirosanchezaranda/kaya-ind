@@ -1,54 +1,73 @@
-import { useEffect } from 'react';
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
-<div class="w-full py-12 bg-kaya-dark/5">
-  <div class="container mx-auto px-4">
-    <h2 class="text-2xl font-bold mb-8">Productos Destacados</h2>
-    
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Producto 1 -->
-      <a href="/products/3.png" class="brutalist-border bg-white hover:scale-105 transition-transform">
-        <div class="relative aspect-square">
-          <img 
-            src="/products/3.png" 
-            alt="Remera Oversize"
-            class="w-full h-full object-cover"
-          />
-        </div>
-        <div class="p-4">
-          <h3 class="font-bold">Remera Oversize</h3>
-          <p class="text-kaya-accent font-mono">$15000</p>
-        </div>
-      </a>
+interface ProductItem {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  alt: string;
+}
 
-      <!-- Producto 2 -->
-      <a href="/products/10.png" class="brutalist-border bg-white hover:scale-105 transition-transform">
-        <div class="relative aspect-square">
-          <img 
-            src="/products/10.png" 
-            alt="Pantalón Cargo"
-            class="w-full h-full object-fit"
-          />
-        </div>
-        <div class="p-4">
-          <h3 class="font-bold">Pantalón Cargo</h3>
-          <p class="text-kaya-accent font-mono">$25000</p>
-        </div>
-      </a>
+const ProductCarousel: React.FC = () => {
+  const featuredProducts: ProductItem[] = [
+    {
+      id: 3,
+      name: 'Remera Oversize',
+      price: 15000,
+      image: '/products/3.png',
+      alt: 'Remera Oversize'
+    },
+    {
+      id: 10,
+      name: 'Pantalón Cargo',
+      price: 25000,
+      image: '/products/10.png',
+      alt: 'Pantalón Cargo'
+    },
+    {
+      id: 1,
+      name: 'Hoodie Essential',
+      price: 20000,
+      image: '/products/1.png',
+      alt: 'Hoodie Essential'
+    }
+  ];
 
-      <!-- Producto 3 -->
-      <a href="/producto/1.png" class="brutalist-border bg-white hover:scale-105 transition-transform">
-        <div class="relative aspect-square">
-          <img 
-            src="/products/1.png" 
-            alt="Hoodie Essential"
-            class="w-full h-full object-cover"
-          />
+  return (
+    <div className="w-full py-12 bg-kaya-dark/5">
+      <div className="container mx-auto px-4">
+        <h2 className="text-2xl font-bold mb-8">Productos Destacados</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredProducts.map((product) => (
+            <Link 
+              key={product.id} 
+              href={`/galeria/producto/${product.id}`} 
+              className="brutalist-border bg-white hover:scale-105 transition-transform"
+            >
+              <div className="relative aspect-square">
+                <Image 
+                  src={product.image}
+                  alt={product.alt}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
+                />
+              </div>
+              <div className="p-4">
+                <h3 className="font-bold">{product.name}</h3>
+                <p className="text-kaya-accent font-mono">
+                  ${product.price.toLocaleString()}
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
-        <div class="p-4">
-          <h3 class="font-bold">Hoodie Essential</h3>
-          <p class="text-kaya-accent font-mono">$20000</p>
-        </div>
-      </a>
+      </div>
     </div>
-  </div>
-</div>
+  );
+};
+
+export default ProductCarousel;
