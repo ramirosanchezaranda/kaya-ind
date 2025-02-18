@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import supabase from '../../lib/supabase';
 import sgMail from '@sendgrid/mail';
 
 //RESTA CONFIGURAR ESTE REGISTRO DE CLIENTES, PRIMO, VOS PODEEES DALE COPATE JAJAJAJAJ EL APRENDIZAJE DE HOY ES LA BIYUYA DE MAÑANA

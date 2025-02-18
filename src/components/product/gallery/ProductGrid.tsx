@@ -1,15 +1,25 @@
 import React, { useState, useEffect } from 'react';
+import { PostgrestResponse } from '@supabase/supabase-js';
 import ProductCard from '../ProductCard';
-import supabase from '../../../config/db';
+import supabase from '../../../lib/supabase';
 
 // Define a type for the product structure
-type Product = {
+interface Product {
   id: number;
   name: string;
   image: string;
   price: number;
   category: string;
-};
+}
+
+// Define a type for the raw database product
+interface RawProduct {
+  id: number;
+  nombre: string;
+  imagen: string;
+  price: number;
+  categoria: string;
+}
 
 const ProductGrid: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -22,8 +32,9 @@ const ProductGrid: React.FC = () => {
         // First, get table information
         const { data: tableData, error: tableError } = await supabase
           .from('productos')
-          .select()
-          .limit(1);
+          .select('*')
+          .limit(1)
+          .then((response: PostgrestResponse<RawProduct>) => response);
 
         if (tableError) {
           console.error('Error fetching table information:', tableError);
@@ -40,18 +51,19 @@ const ProductGrid: React.FC = () => {
         // Then, fetch products
         const { data, error: supabaseError } = await supabase
           .from('productos')
-          .select();
+          .select('*')
+          .then((response: PostgrestResponse<RawProduct>) => response);
 
         if (supabaseError) throw supabaseError;
         
-        // Map column names to match ProductCard
-        const mappedProducts = data?.map(product => ({
+        // Safely map column names to match ProductCard
+        const mappedProducts: Product[] = (data || []).map((product: RawProduct) => ({
           id: product.id,
           name: product.nombre,
           image: product.imagen,
           price: product.price,
           category: product.categoria
-        })) || [];
+        }));
 
         setProducts(mappedProducts);
       } catch (e: unknown) {
@@ -84,7 +96,7 @@ const ProductGrid: React.FC = () => {
       {products.map((product) => (
         <div key={product.id} data-aos="fade-up">
           <ProductCard
-            product={product} // Pass the entire product object
+            product={product}
           />
         </div>
       ))}
