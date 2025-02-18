@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { createClient } from '@supabase/supabase-js';
+import { SupabaseClient, createClient, PostgrestError } from '@supabase/supabase-js';
 
 interface CartItem {
   id: number;
@@ -17,89 +17,89 @@ interface CartItemListProps {
   removeFromCart: (productId: number) => void;
 }
 
+interface RawProduct {
+  id: number;
+  nombre: string;
+  imagen: string;
+  price: number;
+  categoria: string;
+}
+
 const DEFAULT_IMAGE = '/default-product-image.png';
-
-// Fallback Supabase client initialization
-const getSupabaseClient = () => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    console.warn('Supabase environment variables are missing');
-    return null;
-  }
-
-  try {
-    return createClient(supabaseUrl, supabaseKey, {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true
-      }
-    });
-  } catch (error) {
-    console.error('Failed to initialize Supabase client:', error);
-    return null;
-  }
-};
 
 const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, removeFromCart }) => {
   const [fullCartItems, setFullCartItems] = useState<CartItem[]>(cart);
-  const [isClient, setIsClient] = useState(false);
+  const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
 
   useEffect(() => {
-    setIsClient(true);
-
-    const fetchCartItemDetails = async () => {
-      // Only fetch on client-side
-      if (typeof window === 'undefined') return;
-
+    const initSupabase = async () => {
       try {
-        // Ensure cart is not empty before fetching
-        if (cart.length === 0) return;
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-        // Get Supabase client safely
-        const supabase = getSupabaseClient();
-        if (!supabase) {
-          console.warn('Supabase client not available');
+        if (!supabaseUrl || !supabaseKey) {
+          console.warn('Supabase environment variables are missing');
           return;
         }
 
+        const supabaseClient = createClient(supabaseUrl, supabaseKey, {
+          auth: {
+            autoRefreshToken: true,
+            persistSession: true
+          }
+        });
+
+        setSupabase(supabaseClient);
+      } catch (error) {
+        console.error('Failed to initialize Supabase:', error);
+      }
+    };
+
+    initSupabase();
+  }, []);
+
+  useEffect(() => {
+    const fetchCartItemDetails = async () => {
+      // Only fetch if Supabase is available and cart has items
+      if (!supabase || cart.length === 0) return;
+
+      try {
         const fetchedItems = await Promise.all(
           cart.map(async (cartItem) => {
-            const { data, error } = await supabase
-              .from('productos')
-              .select('*')
-              .eq('id', cartItem.id)
-              .single();
+            try {
+              const { data, error } = await supabase
+                .from('productos')
+                .select('*')
+                .eq('id', cartItem.id)
+                .single() as { data: RawProduct | null; error: PostgrestError | null };
 
-            if (error) {
-              console.error(`Error fetching product ${cartItem.id}:`, error);
+              if (error) {
+                console.error(`Error fetching product ${cartItem.id}:`, error);
+                return cartItem;
+              }
+
+              return {
+                ...cartItem,
+                name: data?.nombre || cartItem.name,
+                image: data?.imagen || cartItem.image || DEFAULT_IMAGE,
+                price: data?.price || cartItem.price,
+              };
+            } catch (itemError) {
+              console.error(`Error processing cart item ${cartItem.id}:`, itemError);
               return cartItem;
             }
-
-            // Safely map data, providing fallbacks
-            return {
-              ...cartItem,
-              name: data?.nombre || cartItem.name,
-              image: data?.imagen || cartItem.image || DEFAULT_IMAGE,
-              price: data?.price || cartItem.price,
-            };
           })
         );
 
         setFullCartItems(fetchedItems);
       } catch (error) {
         console.error('Error in fetchCartItemDetails:', error);
-        // Fallback to original cart items
         setFullCartItems(cart);
       }
     };
 
     fetchCartItemDetails();
-  }, [cart]);
-
-  // Render nothing on server-side to prevent hydration mismatches
-  if (!isClient) return null;
+  }, [cart, supabase]);
 
   return (
     <div className="cart-item-list">
@@ -150,6 +150,6 @@ const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, remov
       ))}
     </div>
   );
-};
+}
 
 export default CartItemList;
