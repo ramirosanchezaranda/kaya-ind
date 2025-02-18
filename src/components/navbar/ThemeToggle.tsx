@@ -24,7 +24,7 @@ const ThemeToggle: React.FC = () => {
     <button 
       id="theme-toggle" 
       onClick={toggleTheme} 
-      className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+      className="p-2 brutalist-border hover:bg-red-700 dark:hover:bg-gray-700 transition-colors"
     >
       {theme === 'light' ? '☾' : '✹'}
     </button>

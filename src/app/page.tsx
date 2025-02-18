@@ -44,7 +44,7 @@ export default function HomePage() {
             <source src="/kaya-ind-bckg2.webm" type="video/webm" />
           </video>
 
-          <div className="hero-image-container relative z-10 glass-section">
+          <div className="hero-image-container relative z-10 glass-section w-full h-full mb-8">
             <Image 
               src="/products/hero-Photoroom.png" 
               alt="Imagen de fondo"
@@ -70,7 +70,7 @@ export default function HomePage() {
               </button>
               <Link 
                 href="/galeria" 
-                className="hero-button brutalist-border px-8 py-4 text-xl inline-block mt-8"
+                className="hero-button text-kaya-accent px-8 py-4 text-xl inline-block mt-8"
               >
                 Galería
               </Link>

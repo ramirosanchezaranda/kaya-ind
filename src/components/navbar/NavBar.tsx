@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ThemeToggle from './ThemeToggle';
 import CartButton from '../payment/checkout/CartButton';
 import Link from 'next/link';
@@ -10,12 +10,19 @@ const navItems = [
   { name: 'Registrarse', path: '/registro' },
 ];
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const socialLinks = [
   { name: 'Instagram', url: 'https://www.instagram.com/indumentaria.kaya', icon: 'instagram.svg' },
   { name: 'WhatsApp', url: 'https://wa.me/5491138229376', icon: 'whatsapp.svg' },
 ];
 
 const NavBar: React.FC = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
   return (
     <nav className="fixed w-full top-0 z-50 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -26,7 +33,11 @@ const NavBar: React.FC = () => {
           </div>
 
           {/* Mobile menu button */}
-          <button id="menu-toggle" className="md:hidden brutalist-border p-2 backdrop-blur-sm">
+          <button 
+            id="menu-toggle" 
+            className="md:hidden brutalist-border p-2 backdrop-blur-sm"
+            onClick={toggleMobileMenu}
+          >
             <span className="sr-only">Menu</span>
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path 
@@ -52,74 +63,27 @@ const NavBar: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile menu */}
-      <div id="mobile-menu" className="hidden md:hidden backdrop-blur-md">
-        <style jsx>{`
-          #mobile-menu {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            width: 100%;
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transform: scaleY(0);
-            transform-origin: top;
-            transition: all 0.3s ease-in-out;
-            background: rgba(var(--bg-color-rgb), 0.8);
-            backdrop-filter: blur(15px);
-            padding: 1rem;
-          }
-
-          #mobile-menu.show {
-            max-height: 100vh;
-            opacity: 1;
-            transform: scaleY(1);
-          }
-
-          #mobile-menu .menu-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            align-items: stretch;
-          }
-
-          #mobile-menu .menu-item {
-            opacity: 0;
-            transform: translateY(-20px);
-            transition: all 0.3s ease-in-out;
-            text-align: center;
-            padding: 1rem;
-            margin: 0;
-          }
-
-          #mobile-menu.show .menu-item {
-            opacity: 1;
-            transform: translateY(0);
-          }
-
-          #mobile-menu .menu-item:nth-child(1) { transition-delay: 0.1s; }
-          #mobile-menu .menu-item:nth-child(2) { transition-delay: 0.2s; }
-          #mobile-menu .menu-item:nth-child(3) { transition-delay: 0.3s; }
-          #mobile-menu .menu-item:nth-child(4) { transition-delay: 0.4s; }
-          #mobile-menu .menu-item:nth-child(5) { transition-delay: 0.5s; }
-          #mobile-menu .menu-item:nth-child(6) { transition-delay: 0.6s; }
-        `}</style>
-        <div className="menu-container">
-          {navItems.map(item => (
-            <a key={item.path} href={item.path} className="menu-item brutalist-border">
-              {item.name}
-            </a>
-          ))}
-          {socialLinks.map(link => (
-            <a key={link.name} href={link.url} target="_blank" rel="noopener noreferrer" 
-               className="menu-item brutalist-border">
-              {link.name}
-            </a>
-          ))}
-        </div>
+        {/* Mobile menu dropdown */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden absolute top-20 left-0 w-full brutalist-border">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+              {navItems.map(item => (
+                <a 
+                  key={item.path} 
+                  href={item.path} 
+                  className="block px-3 py-2 brutalist-border text-base font-medium hover:bg-red-800 dark:hover:bg-gray-700"
+                >
+                  {item.name}
+                </a>
+              ))}
+              <div className="flex justify-center items-center space-x-4 py-4">
+                <CartButton />
+                <ThemeToggle />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );
