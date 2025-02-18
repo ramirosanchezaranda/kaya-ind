@@ -20,13 +20,28 @@ interface CartItemListProps {
 const DEFAULT_IMAGE = '/default-product-image.png';
 
 const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, removeFromCart }) => {
-  const [fullCartItems, setFullCartItems] = useState<CartItem[]>([]);
+  const [fullCartItems, setFullCartItems] = useState<CartItem[]>(cart);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+
     const fetchCartItemDetails = async () => {
+      // Only fetch on client-side
+      if (typeof window === 'undefined') return;
+
       try {
+        // Ensure cart is not empty before fetching
+        if (cart.length === 0) return;
+
         const fetchedItems = await Promise.all(
           cart.map(async (cartItem) => {
+            // Ensure supabase is available
+            if (!supabase) {
+              console.warn('Supabase client not initialized');
+              return cartItem;
+            }
+
             const { data, error } = await supabase
               .from('productos')
               .select('*')
@@ -38,26 +53,29 @@ const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, remov
               return cartItem;
             }
 
+            // Safely map data, providing fallbacks
             return {
               ...cartItem,
-              name: data.nombre,
-              image: data.imagen,
-              price: data.price,
+              name: data?.nombre || cartItem.name,
+              image: data?.imagen || cartItem.image || DEFAULT_IMAGE,
+              price: data?.price || cartItem.price,
             };
           })
         );
 
         setFullCartItems(fetchedItems);
       } catch (error) {
-        console.error('Error fetching cart item details:', error);
+        console.error('Error in fetchCartItemDetails:', error);
+        // Fallback to original cart items
         setFullCartItems(cart);
       }
     };
 
-    if (cart.length > 0) {
-      fetchCartItemDetails();
-    }
+    fetchCartItemDetails();
   }, [cart]);
+
+  // Render nothing on server-side to prevent hydration mismatches
+  if (!isClient) return null;
 
   return (
     <div className="cart-item-list">
