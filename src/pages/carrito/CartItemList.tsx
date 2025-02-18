@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import supabase from '../../config/db';
+import { createClient } from '@supabase/supabase-js';
 
 interface CartItem {
   id: number;
@@ -19,6 +19,29 @@ interface CartItemListProps {
 
 const DEFAULT_IMAGE = '/default-product-image.png';
 
+// Fallback Supabase client initialization
+const getSupabaseClient = () => {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    console.warn('Supabase environment variables are missing');
+    return null;
+  }
+
+  try {
+    return createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true
+      }
+    });
+  } catch (error) {
+    console.error('Failed to initialize Supabase client:', error);
+    return null;
+  }
+};
+
 const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, removeFromCart }) => {
   const [fullCartItems, setFullCartItems] = useState<CartItem[]>(cart);
   const [isClient, setIsClient] = useState(false);
@@ -34,14 +57,15 @@ const CartItemList: React.FC<CartItemListProps> = ({ cart, updateQuantity, remov
         // Ensure cart is not empty before fetching
         if (cart.length === 0) return;
 
+        // Get Supabase client safely
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          console.warn('Supabase client not available');
+          return;
+        }
+
         const fetchedItems = await Promise.all(
           cart.map(async (cartItem) => {
-            // Ensure supabase is available
-            if (!supabase) {
-              console.warn('Supabase client not initialized');
-              return cartItem;
-            }
-
             const { data, error } = await supabase
               .from('productos')
               .select('*')
