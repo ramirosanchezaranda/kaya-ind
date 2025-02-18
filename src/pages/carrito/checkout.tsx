@@ -36,9 +36,21 @@ const CheckoutPage: React.FC = () => {
   };
 
   const removeFromCart = (productId: number) => {
-    const updatedCart = cart.filter(item => item.id !== productId);
-    setCart(updatedCart);
-    localStorage.setItem('cart', JSON.stringify(updatedCart));
+    console.log('Removing product with ID:', productId);
+    console.log('Current cart before removal:', cart);
+    
+    setCart(prevCart => {
+      const updatedCart = prevCart.filter(item => item.id !== productId);
+      console.log('Updated cart after removal:', updatedCart);
+      
+      try {
+        localStorage.setItem('cart', JSON.stringify(updatedCart));
+      } catch (error) {
+        console.error('Error updating localStorage:', error);
+      }
+      
+      return updatedCart;
+    });
   };
 
   const calculateTotal = () => {

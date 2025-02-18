@@ -1,6 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
+import NavBar from '@/components/navbar/NavBar';
 
 // Dynamically import components to handle client-side rendering
 const PaymentForms = dynamic(() => import('../../../components/payment/PaymentForms'), {
@@ -13,6 +14,7 @@ const Cards = dynamic(() => import('../../../components/payment/Cards'), {
 export default function CreditCardPayment() {
   return (
     <>
+      <NavBar />
       <Head>
         <title>Formulario de Pago - Kaya Indumentaria</title>
         <style>{`

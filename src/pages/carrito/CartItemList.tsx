@@ -28,8 +28,14 @@ interface RawProduct {
 const DEFAULT_IMAGE = '/default-product-image.png';
 
 const CartItemList: React.FC<CartItemListProps> = ({ cart = [], updateQuantity, removeFromCart }) => {
+  console.log('Received removeFromCart function:', removeFromCart);
   const [fullCartItems, setFullCartItems] = useState<CartItem[]>(cart);
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
+
+  useEffect(() => {
+    console.log('Cart prop changed:', cart);
+    setFullCartItems(cart);
+  }, [cart]);
 
   useEffect(() => {
     const initSupabase = async () => {
@@ -141,7 +147,10 @@ const CartItemList: React.FC<CartItemListProps> = ({ cart = [], updateQuantity, 
                 </button>
               </div>
               <button 
-                onClick={() => removeFromCart(item.id)}
+                onClick={() => {
+                  console.log('Calling removeFromCart with id:', item.id);
+                  removeFromCart(item.id);
+                }}
                 className="text-red-500 hover:text-red-700"
               >
                 Eliminar
