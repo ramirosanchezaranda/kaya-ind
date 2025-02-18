@@ -1,21 +1,31 @@
 import React from 'react';
-import { useRouter } from 'next/router';
 import Layout from '../../../layouts/Layout';
 import ProductDetail from '../../../components/product/ProductDetail';
 import supabase from '../../../config/db';
+import { PostgrestResponse, PostgrestError } from '@supabase/supabase-js';
+
+// Define interface for raw product from database
+interface RawProduct {
+  id: number;
+  nombre: string;
+  imagen: string;
+  price: number;
+  description?: string;
+  categoria: string;
+}
 
 // Fetch all products for static paths
 export async function getStaticPaths() {
   const { data: products, error } = await supabase
     .from('productos')
-    .select('id');
+    .select('id') as PostgrestResponse<Pick<RawProduct, 'id'>>;
 
   if (error) {
     console.error('Error fetching products:', error);
     return { paths: [], fallback: false };
   }
 
-  const paths = products.map(product => ({
+  const paths = (products || []).map((product: { id: number }) => ({
     params: { id: product.id.toString() }
   }));
 
@@ -28,7 +38,7 @@ export async function getStaticProps({ params }: { params: { id: string } }) {
       .from('productos')
       .select('*')
       .eq('id', params.id)
-      .single();
+      .single() as { data: RawProduct | null; error: PostgrestError | null };
 
     if (supabaseError) throw supabaseError;
 
@@ -51,13 +61,14 @@ export async function getStaticProps({ params }: { params: { id: string } }) {
       notFound: true
     };
   } catch (error) {
-    console.error('Error fetching product:', error);
+    console.error('Error in getStaticProps:', error);
     return {
       notFound: true
     };
   }
 }
 
+// Define interface for ProductPage props
 interface ProductPageProps {
   product: {
     id: number;
@@ -66,27 +77,23 @@ interface ProductPageProps {
     price: number;
     description: string;
     sizes: readonly string[];
-  };
+  }
 }
 
-const ProductPage = ({ product }: ProductPageProps) => {
-  const router = useRouter();
-
-  if (router.isFallback) {
-    return <div>Loading...</div>;
-  }
-
-  if (!product) {
-    return <div>Product not found</div>;
-  }
-
+// ProductPage component
+const ProductPage: React.FC<ProductPageProps> = ({ product }) => {
   return (
     <Layout title={product.name}>
-      <div className="pt-24 pb-12">
-        <ProductDetail {...product} />
-      </div>
+      <ProductDetail 
+        id={product.id}
+        name={product.name}
+        price={product.price}
+        image={product.image}
+        description={product.description}
+        sizes={product.sizes}
+      />
     </Layout>
   );
-};
+}
 
 export default ProductPage;
