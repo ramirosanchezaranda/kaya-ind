@@ -36,7 +36,7 @@ const Layout: React.FC<LayoutProps> = ({ title, description, children }) => {
         <link rel="icon" type="image/svg+xml" href="/images/kaya-ind-favicon.jpg" />
         <title>{`Kaya Indumentaria | ${title}`}</title>
       </Head>
-      <div lang="es" className="scroll-smooth dark:bg-gray-900">
+      <div lang="es" className="scroll-smooth">
         <Navbar />
         <main>{children}</main>
         <Footer />
