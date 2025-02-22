@@ -2,11 +2,16 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { MercadoPagoConfig, Preference } from 'mercadopago';
 
 // Define interfaces for type safety
-interface MercadoPagoRequestBody {
+interface CartItem {
+  id: string;
   title: string;
   price: number;
-  quantity?: number;
-  id?: string;
+  quantity: number;
+}
+
+interface MercadoPagoRequestBody {
+  total: number;
+  items: CartItem[];
 }
 
 export default async function handler(
@@ -17,7 +22,7 @@ export default async function handler(
   
   try {
     // 1. Obtener Access Token
-    const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+    const accessToken = process.env.NEXT_PUBLIC_MERCADOPAGO_ACCESS_TOKEN;
     if (!accessToken) {
       throw new Error("❌ Faltan credenciales de Mercado Pago");
     }
@@ -31,16 +36,18 @@ export default async function handler(
     }
 
     // 3. Parsear y validar datos
-    const { 
-      title, 
-      price, 
-      quantity = 1, 
-      id = `item-${Date.now()}` 
-    }: MercadoPagoRequestBody = req.body;
+    const { total, items }: MercadoPagoRequestBody = req.body;
     
-    if (!title || typeof price !== 'number') {
-      throw new Error("⚠️ Datos inválidos: título y precio requeridos");
+    if (!total || !items || !Array.isArray(items) || items.length === 0) {
+      throw new Error("⚠️ Datos inválidos: total e items son requeridos");
     }
+
+    // Validar que cada item tenga los campos requeridos
+    items.forEach(item => {
+      if (!item.title || typeof item.price !== 'number' || !item.quantity) {
+        throw new Error("⚠️ Datos inválidos: cada item debe tener título, precio y cantidad");
+      }
+    });
 
     // 4. Configurar cliente MP
     const client = new MercadoPagoConfig({
@@ -52,13 +59,13 @@ export default async function handler(
     const preference = new Preference(client);
     const result = await preference.create({
       body: {
-        items: [{
-          id: id,
-          title: title.substring(0, 255),
-          unit_price: Number(price),
-          quantity: Number(quantity),
+        items: items.map(item => ({
+          id: item.id,
+          title: item.title.substring(0, 255),
+          unit_price: Number(item.price),
+          quantity: Number(item.quantity),
           currency_id: 'ARS',
-        }],
+        })),
         back_urls: {
           success: `${process.env.NEXT_PUBLIC_APP_URL}/success`,
           failure: `${process.env.NEXT_PUBLIC_APP_URL}/failure`,
