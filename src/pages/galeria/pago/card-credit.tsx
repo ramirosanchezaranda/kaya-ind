@@ -1,17 +1,49 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import NavBar from '@/components/navbar/NavBar';
 
 // Dynamically import components to handle client-side rendering
-const PaymentForms = dynamic(() => import('../../../components/payment/PaymentForms'), {
-  ssr: false,
-});
 const Cards = dynamic(() => import('../../../components/payment/Cards'), {
   ssr: false,
 });
 
+interface CardData {
+  cardNumber: string;
+  expiryDate: string;
+  cvc: string;
+  cardholderName: string;
+}
+
 export default function CreditCardPayment() {
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [cardData, setCardData] = useState<CardData | null>(null);
+
+  const handleCardDataChange = (data: CardData) => {
+    setCardData(data);
+  };
+
+  const handlePaymentSubmission = async () => {
+    if (!cardData) return;
+
+    setIsProcessingPayment(true);
+    try {
+      // Aquí iría la lógica de procesamiento del pago
+      console.log('Procesando pago con los datos:', cardData);
+      
+      // Simulamos un proceso de pago
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Si el pago es exitoso
+      alert('¡Pago procesado con éxito!');
+      
+    } catch (error) {
+      console.error('Error al procesar el pago:', error);
+      alert('Hubo un error al procesar el pago. Por favor, intente nuevamente.');
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
   return (
     <>
       <NavBar />
@@ -33,8 +65,11 @@ export default function CreditCardPayment() {
             <h2 className="text-xl mb-4">Pago con Tarjeta de Crédito/Débito</h2>
             
             <div className="payment-form-container">
-              <Cards />
-              <PaymentForms />
+              <Cards
+                onCardDataChange={handleCardDataChange}
+                onSubmitPayment={handlePaymentSubmission}
+                isLoading={isProcessingPayment}
+              />
             </div>
           </div>
 
