@@ -12,7 +12,6 @@ const PaymentConfirmation: React.FC = () => {
       payment_id,
       status,
       collection_status,
-      merchant_order_id
     } = router.query;
 
     // Verificar si viene de Mercado Pago
@@ -42,7 +41,7 @@ const PaymentConfirmation: React.FC = () => {
     }
   }, [router]);
   return (
-    <div className="max-w-2xl mx-auto p-6 brutalist-border bg-kaya-dark/50" data-aos="fade-up">
+    <div className="max-w-2xl mx-auto p-6 brutalist-border bg-kaya-dark/50">
       <div className="text-center space-y-6">
         <div className="text-6xl mb-4">✅</div>
         <h2 className="text-2xl font-bold">¡Pago Confirmado!</h2>
