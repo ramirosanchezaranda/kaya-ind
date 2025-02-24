@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 
 // Define interfaces for type safety
 interface CartItem {
@@ -25,7 +26,19 @@ const MercadoPagoButton: React.FC<MercadoPagoButtonProps> = ({
   price = 0, 
   quantity = 1 
 }) => {
+  const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Verificar si hay un estado de pago en la URL
+    const status = router.query.status;
+    const payment_id = router.query.payment_id;
+
+    if (status === 'approved' && payment_id) {
+      // Redirigir a la página de confirmación
+      router.push('/galeria/pago/confirmacion');
+    }
+  }, [router.query]);
 
   const handlePayment = async () => {
     try {
@@ -72,6 +85,10 @@ const MercadoPagoButton: React.FC<MercadoPagoButtonProps> = ({
       
       // Redirigir al enlace de pago de Mercado Pago
       if (data.init_point) {
+        // Guardar información relevante en localStorage antes de redirigir
+        localStorage.setItem('kaya_payment_pending', 'true');
+        localStorage.setItem('kaya_payment_amount', paymentTotal.toString());
+        
         window.location.href = data.init_point;
       }
 
@@ -95,7 +112,7 @@ const MercadoPagoButton: React.FC<MercadoPagoButtonProps> = ({
       className={`w-full brutalist-border p-4 flex items-center space-x-4 hover:text-kaya-accent block text-inherit no-underline text-2xl font-bold mb-6 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
       <span className='text-2xl'>📲</span>
-      <span className='text-2xl p-2'>{loading ? 'Procesando...' : 'Pagar con Mercado Pago'}</span>
+      <span className='text-2xl p-2'>{loading ? 'Procesando...' : 'Mercado Pago, Efectivo o Tarjeta'}</span>
     </button>
   );
 };

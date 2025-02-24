@@ -17,18 +17,6 @@ interface CartItem {
 
 const paymentMethods: PaymentMethod[] = [
   { 
-    id: 'card', 
-    name: 'Tarjeta de Crédito/Débito', 
-    icon: '💳', 
-    route: '/galeria/pago/card-credit' 
-  },
-  { 
-    id: 'transfer', 
-    name: 'Transferencia Bancaria', 
-    icon: '🏦', 
-    route: '/galeria/pago/informacion-pago' 
-  },
-  { 
     id: 'mercadopago', 
     name: 'Mercado Pago', 
     icon: '📲', 

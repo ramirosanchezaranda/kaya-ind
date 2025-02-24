@@ -67,9 +67,9 @@ export default async function handler(
           currency_id: 'ARS',
         })),
         back_urls: {
-          success: `${process.env.NEXT_PUBLIC_APP_URL}/success`,
-          failure: `${process.env.NEXT_PUBLIC_APP_URL}/failure`,
-          pending: `${process.env.NEXT_PUBLIC_APP_URL}/pending`
+          success: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/confirmacion`,
+          failure: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/error`,
+          pending: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/pendiente`
         },
         auto_return: "approved",
         binary_mode: true
