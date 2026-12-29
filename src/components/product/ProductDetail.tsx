@@ -19,11 +19,6 @@ interface CartItem {
   price: number;
 }
 
-type ShippingCosts = {
-  [key: `${number}00`]: number;
-  default: number;
-};
-
 const ProductDetail: React.FC<ProductDetailProps> = ({ 
   id, 
   name, 
@@ -39,12 +34,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       ? image.replace(/^\//, '') 
       : image;
 
-  console.log('Product Details:', { id, name, price, image, description, sizes });
-  console.log('Normalized Image Path:', normalizedImagePath);
-
   const [zoomedImage, setZoomedImage] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [shippingResult, setShippingResult] = useState<{ cost: number; time: string } | null>(null);
   const [zoomScale, setZoomScale] = useState(1);
   const [translateX, setTranslateX] = useState(0);
   const [translateY, setTranslateY] = useState(0);
@@ -88,35 +79,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     setSelectedSize(size);
   };
 
-  const calculateShipping = (postalCode: string) => {
-    const costs: ShippingCosts = {
-      '1000': 2500, // CABA
-      '1400': 2500,
-      '1600': 3000, // GBA Norte
-      '1700': 3000,
-      '1800': 3000, // GBA Sur
-      '1900': 3000,
-      default: 4500  // Resto del país
-    };
-
-    const firstDigits = `${postalCode.substring(0, 2)}00` as `${number}00`;
-    return costs[firstDigits] || costs.default;
-  };
-
-  const handleCalculateShipping = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const postalCodeInput = e.currentTarget.elements.namedItem('shipping-postal-code') as HTMLInputElement;
-    const postalCode = postalCodeInput.value.trim();
-    
-    if (postalCode.length !== 4 || !/^\d+$/.test(postalCode)) {
-      alert('Por favor ingresa un código postal válido de 4 dígitos');
-      return;
-    }
-
-    const shippingCost = calculateShipping(postalCode);
-    setShippingResult({ cost: shippingCost, time: '3-5 días hábiles' });
-  };
-
   const handleAddToCart = () => {
     if (sizes && !selectedSize) {
       alert('Por favor selecciona una talla');
@@ -153,7 +115,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   return (
     <div className="max-w-6xl mx-auto p-6 mt-24">
       <div className="grid md:grid-cols-2 gap-12" data-aos="fade-up">
-        <div className="brutalist-border p-4">
+        <div className="brutalist-border min-w-0 p-4">
           <div className="product-gallery">
             <div 
               ref={imageRef}
@@ -293,16 +255,16 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <h1 className="text-4xl font-bold">{name}</h1>
-          <p className="text-2xl font-mono text-kaya-accent">{formatPrice(price)}</p>
+          <p className="text-2xl font-mono font-bold">{formatPrice(price)}</p>
           {description && <p className="font-mono">{description}</p>}
           
           {sizes && sizes.length > 0 && (
             <>
               <div className="space-y-4">
                 <h3 className="text-xl font-bold">Tallas</h3>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-3">
                   {sizes.map(size => (
                     <button 
                       key={size}
@@ -319,37 +281,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   </p>
                 )}
 
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <h3 className="text-xl font-bold mb-4">Calcular Costo de Envío</h3>
-                  <form onSubmit={handleCalculateShipping}>
-                    <div className="flex gap-4">
-                      <input 
-                        type="text" 
-                        name="shipping-postal-code"
-                        placeholder="Ingresa tu código postal"
-                        className="flex-grow px-4 py-2 brutalist-border focus:outline-none focus:border-kaya-accent"
-                        maxLength={4}
-                      />
-                      <button 
-                        type="submit"
-                        className="brutalist-border px-6 py-2 hover:text-kaya-accent"
-                      >
-                        Calcular
-                      </button>
-                    </div>
-                    {shippingResult && (
-                      <div className="hidden mt-4">
-                        <p className="font-mono">
-                          Costo de envío: <span className="font-bold text-kaya-accent">{new Intl.NumberFormat('es-AR', {
-                            style: 'currency',
-                            currency: 'ARS'
-                          }).format(shippingResult.cost)}</span>
-                        </p>
-                        <p className="text-sm text-gray-600">Tiempo estimado de entrega: {shippingResult.time}</p>
-                      </div>
-                    )}
-                  </form>
-                </div>
+                <p className="font-mono text-sm">El costo del envío lo coordinamos por WhatsApp después de la compra.</p>
               </div>
             </>
           )}

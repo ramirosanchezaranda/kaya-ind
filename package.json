@@ -9,8 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@sendgrid/mail": "^8.1.4",
-    "@supabase/supabase-js": "^2.48.1",
     "@types/aos": "^3.0.7",
     "@types/three": "^0.173.0",
     "aos": "^2.3.4",

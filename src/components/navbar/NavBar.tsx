@@ -7,7 +7,6 @@ const navItems = [
   { name: 'Inicio', path: '/' },
   { name: 'Galería', path: '/galeria' },
   { name: 'Nosotros', path: 'https://linktree-kayaind.vercel.app', external: true },
-  { name: 'Registrarse', path: '/registro' },
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -29,7 +28,7 @@ const NavBar: React.FC = () => {
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <Link href="/" className="text-2xl font-neue font-bold container mx-auto brutalist-border">kaya.indumentaria</Link>
+            <Link href="/" className="text-xl sm:text-2xl font-neue font-bold container mx-auto brutalist-border">kaya.indumentaria</Link>
           </div>
 
           {/* Mobile menu button */}
@@ -50,7 +49,7 @@ const NavBar: React.FC = () => {
           </button>
 
           {/* Desktop menu */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-4 lg:space-x-8">
             {navItems.map(item => (
               <a key={item.path} href={item.path} className="brutalist-border px-4 py-2 hover:text-kaya-accent">
                 {item.name}
@@ -66,7 +65,7 @@ const NavBar: React.FC = () => {
 
         {/* Mobile menu dropdown */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-20 left-0 w-full brutalist-border">
+          <div className="md:hidden bg-kaya-dark absolute top-20 left-0 w-full brutalist-border">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               {navItems.map(item => (
                 <a 
