@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { formatPrice } from '../../data/products';
 
 interface Product {
   id: number;
@@ -40,7 +41,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           />
           <div className="border-brutalist p-4 w-full place-items:center hover:text-kaya-accent">
             <h3>{product.name || 'Unnamed Product'}</h3>
-            <p>${(product.price || 0).toFixed(2)}</p>
+            <p>{formatPrice(product.price || 0)}</p>
           </div>
           <Link
             href={`/galeria/producto/${product.id}`}

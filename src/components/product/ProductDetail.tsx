@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
+import { formatPrice } from '../../data/products';
 
 interface ProductDetailProps {
   id: number;
@@ -294,7 +295,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
         <div className="space-y-6">
           <h1 className="text-4xl font-bold">{name}</h1>
-          <p className="text-2xl font-mono text-kaya-accent">${price.toFixed(2)}</p>
+          <p className="text-2xl font-mono text-kaya-accent">{formatPrice(price)}</p>
           {description && <p className="font-mono">{description}</p>}
           
           {sizes && sizes.length > 0 && (
