@@ -16,7 +16,6 @@ interface CartItem {
 
 const CheckoutPage: React.FC = () => {
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [promoCode, setPromoCode] = useState<string>('');
 
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
@@ -48,35 +47,6 @@ const CheckoutPage: React.FC = () => {
     return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   };
 
-  const handlePromoCodeApply = () => {
-    // List of valid promo codes and their discounts
-    const validPromoCodes: { [key: string]: number } = {
-      'KAYA10': 0.10,  // 10% off
-      'PRIMERA': 0.15, // 15% off for first purchase
-      'VERANO2024': 0.20 // 20% off summer sale
-    };
-
-    // Trim and convert to uppercase for case-insensitive matching
-    const trimmedPromoCode = promoCode.trim().toUpperCase();
-
-    if (validPromoCodes[trimmedPromoCode]) {
-      const discount = validPromoCodes[trimmedPromoCode];
-      const totalBeforeDiscount = calculateTotal();
-      const discountAmount = totalBeforeDiscount * discount;
-      const totalAfterDiscount = totalBeforeDiscount - discountAmount;
-
-      // You could update state or show a success message
-      alert(`Código promocional aplicado: ${trimmedPromoCode}
-Descuento: ${formatPrice(discountAmount)}
-Nuevo total: ${formatPrice(totalAfterDiscount)}`);
-
-      // Optional: You might want to store the applied discount in state
-      // setAppliedDiscount(discountAmount);
-    } else {
-      alert('Código promocional inválido');
-    }
-  };
-
   return (
     <>
       <Head>
@@ -96,26 +66,6 @@ Nuevo total: ${formatPrice(totalAfterDiscount)}`);
                 updateQuantity={updateQuantity} 
                 removeFromCart={removeFromCart} 
               />
-            </div>
-
-            <div className="mt-4 pt-4">
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  id="promo-code" 
-                  placeholder="Código promocional"
-                  className="flex-1 min-w-0 p-2 bg-kaya-dark brutalist-border focus:outline-none font-mono"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value)}
-                />
-                <button 
-                  id="apply-promo"
-                  className="px-4 py-2 bg-kaya-dark brutalist-border hover:text-kaya-accent font-mono"
-                  onClick={handlePromoCodeApply}
-                >
-                  Aplicar
-                </button>
-              </div>
             </div>
 
             <div className="border-t border-gray-200 mt-4 pt-4 space-y-2">
