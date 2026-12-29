@@ -43,6 +43,11 @@ const Footer: React.FC = () => {
             required 
           ></textarea><br /><br />
 
+          <p className="mb-4 text-sm">
+            Usamos estos datos solo para responderte. El mensaje nos llega por FormSubmit. Podés pedir que los
+            borremos por este mismo medio.
+          </p>
+
           <button 
             type="submit" 
             className="form-input p-2 brutalist-border"
@@ -51,7 +56,7 @@ const Footer: React.FC = () => {
           </button>
 
           <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="_next" value="http://localhost:4321/" />  
+          <input type="hidden" name="_next" value="https://kaya-ind.vercel.app/" />
           <ThreeBackground />
         </form>
 

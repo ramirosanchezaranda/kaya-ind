@@ -7,7 +7,6 @@ const navItems = [
   { name: 'Inicio', path: '/' },
   { name: 'Galería', path: '/galeria' },
   { name: 'Nosotros', path: 'https://linktree-kayaind.vercel.app', external: true },
-  { name: 'Registrarse', path: '/registro' },
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
