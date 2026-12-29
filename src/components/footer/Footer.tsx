@@ -66,7 +66,7 @@ const Footer: React.FC = () => {
           className="text-center flex flex-col items-center justify-center"
         >
           <div className="text-xl font-bold mb-4 mt-8">Síguenos</div>
-          <div className="flex justify-center space-x-4">
+          <div className="flex flex-wrap justify-center gap-3">
             <Link 
               href="https://www.instagram.com/indumentaria.kaya" 
               target="_blank" 
