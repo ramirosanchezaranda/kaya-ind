@@ -60,10 +60,8 @@ const Cards: React.FC<CardsProps> = ({ onCardDataChange, onSubmitPayment, isLoad
       ({ name, value } = event);
     }
 
-    console.log('Input change:', { name, value });
 
     const newCardData = { ...cardData, [name]: value };
-    console.log('New card data:', newCardData);
     
     setCardData(newCardData);
     
@@ -73,11 +71,9 @@ const Cards: React.FC<CardsProps> = ({ onCardDataChange, onSubmitPayment, isLoad
   };
 
   const validateExpiryDate = (date: string) => {
-    console.log('Validating expiry date:', date);
     // Limpiar la fecha de espacios y verificar formato MM/YY
     const cleanDate = date.replace(/\s+/g, '');
     if (!/^\d{2}\/\d{2}$/.test(cleanDate)) {
-      console.log('Invalid date format');
       return false;
     }
 
@@ -89,38 +85,22 @@ const Cards: React.FC<CardsProps> = ({ onCardDataChange, onSubmitPayment, isLoad
     const expMonth = parseInt(month, 10);
     const expYear = parseInt(year, 10);
 
-    console.log('Date parts:', {
-      expMonth,
-      expYear,
-      currentMonth,
-      currentYear
-    });
 
     // Validar mes (1-12)
     if (expMonth < 1 || expMonth > 12) {
-      console.log('Invalid month');
       return false;
     }
 
     // Validar que la fecha no esté expirada
     if (expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
-      console.log('Card is expired');
       return false;
     }
 
-    console.log('Date is valid');
     return true;
   };
 
   const isFormValid = () => {
     // Log the current state of all fields
-    console.log('Form validation check:', {
-      cardholderName: cardData.cardholderName,
-      cardNumber: cardData.cardNumber,
-      expiryDate: cardData.expiryDate,
-      cvc: cardData.cvc,
-      errors: erroredInputs
-    });
 
     const nameValid = cardData.cardholderName.trim().length >= 3;
     const numberValid = cardData.cardNumber.replace(/\s/g, '').length >= 15;
@@ -133,14 +113,6 @@ const Cards: React.FC<CardsProps> = ({ onCardDataChange, onSubmitPayment, isLoad
     );
     const noErrors = relevantErrors.length === 0;
 
-    console.log('Validation results:', {
-      nameValid,
-      numberValid,
-      expiryValid,
-      cvcValid,
-      noErrors,
-      relevantErrors
-    });
 
     return nameValid && numberValid && expiryValid && cvcValid && noErrors;
   };

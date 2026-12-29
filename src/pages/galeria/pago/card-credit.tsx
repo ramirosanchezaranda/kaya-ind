@@ -29,7 +29,6 @@ export default function CreditCardPayment() {
     setIsProcessingPayment(true);
     try {
       // Aquí iría la lógica de procesamiento del pago
-      console.log('Procesando pago con los datos:', cardData);
       
       // Simulamos un proceso de pago
       await new Promise(resolve => setTimeout(resolve, 2000));
