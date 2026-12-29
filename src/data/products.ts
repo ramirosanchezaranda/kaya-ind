@@ -8,53 +8,72 @@ export interface Product {
   category: string;
 }
 
-const letters = ['S', 'M', 'L', 'XL'] as const;
-const numbers = ['28', '30', '32', '34', '36'] as const;
+const sizes = ['S', 'M', 'L', 'XL'] as const;
 
-// El catálogo de src/db/productos_data.sql, sin las filas repetidas. Vive en el
-// código para que la tienda funcione sin depender de una base de datos.
+// El catálogo vive en el código para que la tienda funcione sin depender de una
+// base de datos. Los precios son los de src/db/productos_data.sql.
 export const products: readonly Product[] = [
   {
     id: 1,
-    name: 'Chaqueta Oversized',
+    name: 'Remera Me iré a patinar',
     price: 89.99,
     image: '/products/Monitos-Back.jpg',
-    description: 'Chaqueta oversized con diseño brutalista. Confeccionada en algodón de alta calidad con detalles industriales y costuras expuestas. Perfecta para un look urbano y contemporáneo.',
-    sizes: letters,
-    category: 'Jackets',
+    description: 'Remera negra con estampa blanca en la espalda: dos monos en patineta y la frase «Me iré a patinar con mis amigos y a tomar algo cerca del río».',
+    sizes,
+    category: 'Remeras',
   },
   {
     id: 2,
-    name: 'Pantalón Cargo',
+    name: 'Remera Love Cats Hate Cops',
     price: 69.99,
     image: '/products/remera-gatitoantipoli.jpg',
-    description: 'Pantalón cargo con múltiples bolsillos y detalles técnicos. Diseño versátil y funcional con un toque brutalista distintivo.',
-    sizes: numbers,
-    category: 'Pants',
+    description: 'Remera negra con estampa a color en la espalda: un gatito con un corazón sobre un círculo rosa.',
+    sizes,
+    category: 'Remeras',
   },
   {
     id: 3,
-    name: 'Camiseta Gráfica',
+    name: 'Remera After Chabón',
     price: 39.99,
     image: '/products/SUMO-BACK.jpg',
-    description: 'Camiseta con diseño gráfico exclusivo inspirado en la arquitectura brutalista. 100% algodón orgánico con corte relajado.',
-    sizes: letters,
-    category: 'T-Shirts',
-  },
-  ...(
-    [
-      [4, 'Remera Gráfica', 99.99, '/products/Monitos-Back.jpg', letters, 'T-Shirts'],
-      [6, 'Chaqueta Gráfica', 39.99, '/products/SUMO-BACK.jpg', letters, 'Jackets'],
-      [7, 'Pantalón Gráfico', 59.99, '/products/remera-gatitoantipoli.jpg', numbers, 'Pants'],
-      [8, 'Pantalón Oversized', 49.99, '/products/SUMO-BACK.jpg', numbers, 'Pants'],
-    ] as const
-  ).map(([id, name, price, image, sizes, category]) => ({
-    id,
-    name,
-    price,
-    image,
+    description: 'Remera negra con estampa blanca y roja en la espalda: «1987, After Chabón».',
     sizes,
-    category,
-    description: `${name} - Un producto exclusivo de Kaya Indumentaria`,
-  })),
+    category: 'Remeras',
+  },
+  {
+    id: 4,
+    name: "Remera That's What She Said",
+    price: 99.99,
+    image: '/products/2.png',
+    description: 'Remera negra con la frase «That’s what she said» repetida en la espalda.',
+    sizes,
+    category: 'Remeras',
+  },
+  {
+    id: 6,
+    name: 'Buzo Riquelme',
+    price: 39.99,
+    image: '/products/buzo-riquelme-Photoroom.png',
+    description: 'Buzo negro con el retrato de Riquelme estampado en la espalda.',
+    sizes,
+    category: 'Buzos',
+  },
+  {
+    id: 7,
+    name: 'Remera Volvió en forma de fichas',
+    price: 59.99,
+    image: '/products/23.png',
+    description: 'Remera negra con estampa a color en la espalda: tazos de Alf y la frase «Volvió en forma de fichas».',
+    sizes,
+    category: 'Remeras',
+  },
+  {
+    id: 8,
+    name: 'Bolsa Me iré a patinar',
+    price: 49.99,
+    image: '/products/10.png',
+    description: 'Bolsa de tela clara con los monos en patineta y la frase «Me iré a patinar con mis amigos y a tomar algo cerca del río».',
+    sizes: ['Único'],
+    category: 'Bolsas',
+  },
 ];

@@ -1,98 +1,64 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { MercadoPagoConfig, Preference } from 'mercadopago';
+import { products } from '../../data/products';
 
-// Define interfaces for type safety
-interface CartItem {
-  id: string;
-  title: string;
-  price: number;
-  quantity: number;
+const MAX_QUANTITY = 50;
+
+// Del navegador se aceptan producto, talle y cantidad. El nombre y el precio salen
+// del catálogo: si vinieran en el pedido, cualquiera podría pagar menos.
+function readItems(body: unknown) {
+  const items = (body as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items) || items.length === 0) return null;
+
+  const lines = [];
+  for (const item of items) {
+    const product = products.find(({ id }) => id === item?.id);
+    const { size, quantity } = item ?? {};
+    if (!product || !product.sizes.includes(size)) return null;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return null;
+    lines.push({
+      id: `${product.id}-${size}`,
+      title: `${product.name}, talle ${size}`,
+      unit_price: product.price,
+      quantity,
+      currency_id: 'ARS',
+    });
+  }
+  return lines;
 }
 
-interface MercadoPagoRequestBody {
-  total: number;
-  items: CartItem[];
-}
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Método no permitido' });
+  }
 
-export default async function handler(
-  req: NextApiRequest, 
-  res: NextApiResponse
-) {
-  console.log('===== INICIO LLAMADA API =====');
-  
+  const items = readItems(req.body);
+  if (!items) return res.status(400).json({ error: 'El pedido no es válido' });
+
+  const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://kaya-ind.vercel.app';
+  if (!accessToken) {
+    console.error('Falta MERCADOPAGO_ACCESS_TOKEN');
+    return res.status(503).json({ error: 'El pago en línea no está disponible' });
+  }
+
   try {
-    // 1. Obtener Access Token
-    const accessToken = process.env.NEXT_PUBLIC_MERCADOPAGO_ACCESS_TOKEN;
-    if (!accessToken) {
-      throw new Error("❌ Faltan credenciales de Mercado Pago");
-    }
-
-    // 2. Verificar método de solicitud
-    if (req.method !== 'POST') {
-      return res.status(405).json({ 
-        error: 'Método no permitido',
-        ayuda: 'Utiliza POST para crear preferencia de pago'
-      });
-    }
-
-    // 3. Parsear y validar datos
-    const { total, items }: MercadoPagoRequestBody = req.body;
-    
-    if (!total || !items || !Array.isArray(items) || items.length === 0) {
-      throw new Error("⚠️ Datos inválidos: total e items son requeridos");
-    }
-
-    // Validar que cada item tenga los campos requeridos
-    items.forEach(item => {
-      if (!item.title || typeof item.price !== 'number' || !item.quantity) {
-        throw new Error("⚠️ Datos inválidos: cada item debe tener título, precio y cantidad");
-      }
-    });
-
-    // 4. Configurar cliente MP
-    const client = new MercadoPagoConfig({
-      accessToken: accessToken,
-      options: { timeout: 10000 }
-    });
-
-    // 5. Crear preferencia de pago
-    const preference = new Preference(client);
-    const result = await preference.create({
+    const client = new MercadoPagoConfig({ accessToken, options: { timeout: 10000 } });
+    const preference = await new Preference(client).create({
       body: {
-        items: items.map(item => ({
-          id: item.id,
-          title: item.title.substring(0, 255),
-          unit_price: Number(item.price),
-          quantity: Number(item.quantity),
-          currency_id: 'ARS',
-        })),
+        items,
         back_urls: {
-          success: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/confirmacion`,
-          failure: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/error`,
-          pending: `${process.env.NEXT_PUBLIC_APP_URL}/galeria/pago/pendiente`
+          success: `${appUrl}/galeria/pago/confirmacion`,
+          failure: `${appUrl}/carrito/failure`,
+          pending: `${appUrl}/carrito/pending`,
         },
-        auto_return: "approved",
-        binary_mode: true
-      }
+        auto_return: 'approved',
+      },
     });
-
-    console.log('✅ Pago creado:', result.id);
-    
-    // 6. Respuesta exitosa
-    return res.status(200).json({ 
-      init_point: result.init_point 
-    });
-
+    return res.status(200).json({ init_point: preference.init_point });
   } catch (error) {
-    // 7. Manejo de errores detallado
-    console.error('🔥 Error crítico:', error);
-    
-    return res.status(500).json({ 
-      error: 'Error en procesamiento de pago',
-      details: error instanceof Error ? error.message : 'Error desconocido',
-      ayuda: "Verifica tus credenciales y datos de pago"
-    });
-  } finally {
-    console.log('===== FIN LLAMADA API =====\n');
+    console.error('Mercado Pago no creó el pago:', error);
+    return res.status(502).json({ error: 'No se pudo iniciar el pago' });
   }
 }

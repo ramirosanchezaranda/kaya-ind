@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import NavBar from '@/components/navbar/NavBar';
-import PaymentMethodComponent from '../../components/payment/PaymentMethod';
+import MercadoPagoButton from '../../components/payment/MercadoPagoButton';
 import CartItemList from './CartItemList';
 
 interface CartItem {
@@ -86,60 +86,6 @@ Nuevo total: $${totalAfterDiscount.toFixed(2)}`);
     }
   };
 
-  const handleCheckout = () => {
-    // Validate cart
-    if (cart.length === 0) {
-      alert('Tu carrito está vacío');
-      return;
-    }
-
-    // Validate total
-    const total = calculateTotal();
-    if (total <= 0) {
-      alert('Hubo un problema con el total de la compra');
-      return;
-    }
-
-    // Optional: Add more validation (e.g., size selection, shipping info)
-    const hasInvalidItems = cart.some(item => 
-      !item.size || item.quantity <= 0
-    );
-
-    if (hasInvalidItems) {
-      alert('Por favor verifica los detalles de tus productos');
-      return;
-    }
-
-    // Prepare order data
-    const orderData = {
-      items: cart,
-      total: total,
-      timestamp: new Date().toISOString(),
-      status: 'pending'
-    };
-
-    try {
-      // Save order to localStorage (could be replaced with backend API call)
-      localStorage.setItem('currentOrder', JSON.stringify(orderData));
-
-      // Navigate to payment confirmation
-      window.location.href = '/payment/confirmation';
-    } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Hubo un problema al procesar tu compra. Por favor intenta nuevamente.');
-    }
-  };
-
-  const CheckoutButton = () => (
-    <button 
-      onClick={handleCheckout}
-      className="w-full brutalist-border p-3 mt-4 hover:text-kaya-accent transition-colors"
-      disabled={cart.length === 0}
-    >
-      Finalizar Compra
-    </button>
-  );
-
   return (
     <>
       <Head>
@@ -167,7 +113,7 @@ Nuevo total: $${totalAfterDiscount.toFixed(2)}`);
                   type="text" 
                   id="promo-code" 
                   placeholder="Código promocional"
-                  className="flex-1 p-2 bg-kaya-dark brutalist-border focus:outline-none font-mono"
+                  className="flex-1 min-w-0 p-2 bg-kaya-dark brutalist-border focus:outline-none font-mono"
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
                 />
@@ -190,8 +136,7 @@ Nuevo total: $${totalAfterDiscount.toFixed(2)}`);
           </div>
 
           <div className="space-y-4">
-            <PaymentMethodComponent />
-            <CheckoutButton />
+            <MercadoPagoButton cart={cart} total={calculateTotal()} />
           </div>
         </div>
       </main>

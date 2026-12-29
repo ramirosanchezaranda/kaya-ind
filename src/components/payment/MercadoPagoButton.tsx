@@ -1,119 +1,69 @@
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
+import React, { useState } from 'react';
 
-// Define interfaces for type safety
 interface CartItem {
-  id: string;
-  title: string;
-  price: number;
+  id: number;
+  name: string;
   quantity: number;
+  size?: string;
 }
 
-interface MercadoPagoButtonProps {
-  total?: number;
-  items?: CartItem[];
-  onPaymentSuccess?: () => void;
-  title?: string;
-  price?: number;
-  quantity?: number;
-}
+const WHATSAPP = '5491138229376';
 
-const MercadoPagoButton: React.FC<MercadoPagoButtonProps> = ({ 
-  total, 
-  items, 
-  onPaymentSuccess, 
-  title = 'Compra en Kaya Indumentaria', 
-  price = 0, 
-  quantity = 1 
-}) => {
-  const router = useRouter();
-  const [loading, setLoading] = useState<boolean>(false);
+const orderMessage = (cart: CartItem[]) =>
+  ['Hola, quiero hacer este pedido:']
+    .concat(cart.map(({ name, size, quantity }) => `- ${quantity} x ${name}${size ? `, talle ${size}` : ''}`))
+    .join('\n');
 
-  useEffect(() => {
-    // Verificar si hay un estado de pago en la URL
-    const status = router.query.status;
-    const payment_id = router.query.payment_id;
+const MercadoPagoButton: React.FC<{ cart: CartItem[]; total: number }> = ({ cart, total }) => {
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-    if (status === 'approved' && payment_id) {
-      // Redirigir a la página de confirmación
-      router.push('/galeria/pago/confirmacion');
-    }
-  }, [router.query]);
-
+  // La tarjeta se carga en Mercado Pago: este sitio nunca ve sus datos.
   const handlePayment = async () => {
+    setLoading(true);
+    setFailed(false);
     try {
-      setLoading(true);
-      
-      // Validación de precio
-      const paymentTotal = total !== undefined ? total : (price * quantity);
-      if (isNaN(paymentTotal) || paymentTotal <= 0) {
-        throw new Error("El precio debe ser un número válido");
-      }
-
-      // Preparar datos para la solicitud
-      const requestBody = {
-        total: Number(paymentTotal),
-        items: items && items.length > 0 
-          ? items.map(item => ({
-              id: item.id || 'default-id',
-              title: (item.title || 'Producto Kaya').substring(0, 255),
-              price: Number(item.price || paymentTotal),
-              quantity: Number(item.quantity || 1)
-            }))
-          : [{
-              id: 'single-item',
-              title: (title || 'Compra en Kaya Indumentaria').substring(0, 255),
-              price: Number(paymentTotal),
-              quantity: Number(quantity)
-            }]
-      };
-
-      // Llamada a la API
       const response = await fetch('/api/mercadopago', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify({ items: cart.map(({ id, size, quantity }) => ({ id, size, quantity })) }),
       });
-
-      // Manejar errores HTTP
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(errorData || "Error en el servidor");
-      }
-
-      const data = await response.json();
-      
-      // Redirigir al enlace de pago de Mercado Pago
-      if (data.init_point) {
-        // Guardar información relevante en localStorage antes de redirigir
-        localStorage.setItem('kaya_payment_pending', 'true');
-        localStorage.setItem('kaya_payment_amount', paymentTotal.toString());
-        
-        window.location.href = data.init_point;
-      }
-
-      // Llamar a la función de éxito de pago si está definida
-      if (onPaymentSuccess) {
-        onPaymentSuccess();
-      }
-    } catch (error) {
-      console.error('Error en el pago:', error);
-      // Manejar el error (mostrar mensaje al usuario, etc.)
-      alert(error instanceof Error ? error.message : 'Error desconocido en el pago');
-    } finally {
+      const { init_point } = await response.json();
+      if (!response.ok || !init_point) throw new Error('No se pudo iniciar el pago');
+      localStorage.setItem('kaya_payment_amount', total.toFixed(2));
+      window.location.href = init_point;
+    } catch {
+      setFailed(true);
       setLoading(false);
     }
   };
 
   return (
-    <button 
-      onClick={handlePayment} 
-      disabled={loading}
-      className={`w-full brutalist-border p-4 flex items-center space-x-4 hover:text-kaya-accent block text-inherit no-underline text-2xl font-bold mb-6 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
-    >
-      <span className='text-2xl'>📲</span>
-      <span className='text-2xl p-2'>{loading ? 'Procesando...' : 'Mercado Pago, Efectivo o Tarjeta'}</span>
-    </button>
+    <div className="space-y-4">
+      <button
+        onClick={handlePayment}
+        disabled={loading || cart.length === 0}
+        className="w-full brutalist-border p-4 text-xl font-bold hover:text-kaya-accent disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {loading ? 'Abriendo Mercado Pago...' : 'Pagar con Mercado Pago'}
+      </button>
+      <p className="font-mono text-sm">
+        Podés usar tarjeta, efectivo o saldo. Los datos se cargan en el sitio de Mercado Pago.
+      </p>
+      {failed && (
+        <div role="alert" className="brutalist-border p-4 space-y-3">
+          <p>No pudimos abrir Mercado Pago. No se hizo ningún cobro. Podés coordinar la compra por WhatsApp.</p>
+          <a
+            href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(orderMessage(cart))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block brutalist-border px-4 py-3 hover:text-kaya-accent"
+          >
+            Enviar el pedido por WhatsApp
+          </a>
+        </div>
+      )}
+    </div>
   );
 };
 
