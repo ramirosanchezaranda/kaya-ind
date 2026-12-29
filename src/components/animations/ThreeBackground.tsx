@@ -11,7 +11,7 @@ const ThreeBackground: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return () => {};
+    if (!containerRef.current) return;
 
     // Create the scene, camera, and renderer
     const scene = new THREE.Scene();
@@ -21,10 +21,12 @@ const ThreeBackground: React.FC = () => {
       0.1, 
       1000
     );
-    const renderer = new THREE.WebGLRenderer({ 
-      antialias: true, 
-      alpha: true 
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return; // Sin WebGL la tienda funciona igual, sin el fondo animado
+    }
 
     // Set up the renderer
     renderer.setSize(window.innerWidth, window.innerHeight);
