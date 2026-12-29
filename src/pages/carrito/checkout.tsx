@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import NavBar from '@/components/navbar/NavBar';
-import MercadoPagoButton from '../../components/payment/MercadoPagoButton';
+import Payment from '../../components/payment/Payment';
+import { formatPrice, products } from '../../data/products';
 import CartItemList from './CartItemList';
 
 interface CartItem {
@@ -20,38 +21,28 @@ const CheckoutPage: React.FC = () => {
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
     if (savedCart) {
-      setCart(JSON.parse(savedCart));
+      // Un carrito guardado puede tener nombres o precios viejos: valen los del catálogo
+      const saved: CartItem[] = JSON.parse(savedCart);
+      setCart(
+        saved.flatMap((item) => {
+          const product = products.find(({ id }) => id === item.id);
+          return product ? [{ ...item, name: product.name, price: product.price, image: product.image }] : [];
+        }),
+      );
     }
   }, []);
 
-  const updateQuantity = (productId: number, newQuantity: number) => {
-    if (newQuantity < 1) return;
-
-    const updatedCart = cart.map(item => 
-      item.id === productId ? { ...item, quantity: newQuantity } : item
-    );
-
-    setCart(updatedCart);
-    localStorage.setItem('cart', JSON.stringify(updatedCart));
+  const saveCart = (updated: CartItem[]) => {
+    setCart(updated);
+    localStorage.setItem('cart', JSON.stringify(updated));
   };
 
-  const removeFromCart = (productId: number) => {
-    console.log('Removing product with ID:', productId);
-    console.log('Current cart before removal:', cart);
-    
-    setCart(prevCart => {
-      const updatedCart = prevCart.filter(item => item.id !== productId);
-      console.log('Updated cart after removal:', updatedCart);
-      
-      try {
-        localStorage.setItem('cart', JSON.stringify(updatedCart));
-      } catch (error) {
-        console.error('Error updating localStorage:', error);
-      }
-      
-      return updatedCart;
-    });
+  const updateQuantity = (index: number, quantity: number) => {
+    if (quantity < 1) return;
+    saveCart(cart.map((item, i) => (i === index ? { ...item, quantity } : item)));
   };
+
+  const removeFromCart = (index: number) => saveCart(cart.filter((_, i) => i !== index));
 
   const calculateTotal = () => {
     return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
@@ -76,8 +67,8 @@ const CheckoutPage: React.FC = () => {
 
       // You could update state or show a success message
       alert(`Código promocional aplicado: ${trimmedPromoCode}
-Descuento: $${discountAmount.toFixed(2)}
-Nuevo total: $${totalAfterDiscount.toFixed(2)}`);
+Descuento: ${formatPrice(discountAmount)}
+Nuevo total: ${formatPrice(totalAfterDiscount)}`);
 
       // Optional: You might want to store the applied discount in state
       // setAppliedDiscount(discountAmount);
@@ -130,13 +121,13 @@ Nuevo total: $${totalAfterDiscount.toFixed(2)}`);
             <div className="border-t border-gray-200 mt-4 pt-4 space-y-2">
               <div className="flex justify-between font-mono">
                 <span>Total:</span>
-                <span id="cart-total">${calculateTotal().toFixed(2)}</span>
+                <span id="cart-total">{formatPrice(calculateTotal())}</span>
               </div>
             </div>
           </div>
 
           <div className="space-y-4">
-            <MercadoPagoButton cart={cart} total={calculateTotal()} />
+            <Payment cart={cart} total={calculateTotal()} />
           </div>
         </div>
       </main>

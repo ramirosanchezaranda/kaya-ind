@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { formatPrice } from '../../../data/products';
 
 interface Product {
   id: string;
   name: string;
   price: number;
+  quantity: number;
   // Add other relevant product properties
 }
 
@@ -78,7 +80,7 @@ const CartButton: React.FC = () => {
             <p className="text-center text-gray-500">Your cart is empty</p>
           )}
           <div className="mt-4 pt-4 border-t border-gray-600">
-            <p>Total: ${cart.reduce((total, item) => total + item.price, 0).toFixed(2)}</p>
+            <p>Total: {formatPrice(cart.reduce((total, item) => total + item.price * item.quantity, 0))}</p>
             <button
               id="checkout-button"
               className="brutalist-border w-full py-2 mt-4 hover:text-kaya-accent transition-colors text-center"
